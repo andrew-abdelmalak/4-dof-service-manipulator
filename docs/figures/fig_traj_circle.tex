@@ -1,0 +1,31 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=2.85cm,
+  height=2.85cm,
+  scale only axis,
+  xmin=0.110, xmax=0.190,
+  ymin=-0.040, ymax=0.040,
+  xtick={0.12,0.15,0.18},
+  ytick={-0.03,0.00,0.03},
+  scaled ticks=false,
+  tick label style={font=\tiny, /pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=2},
+  label style={font=\scriptsize},
+  xlabel={X Position (m)},
+  ylabel={Y Position (m)},
+  ylabel style={yshift=-3pt},
+  xlabel style={yshift=2pt},
+  title={X--Y Plane ($z=0.15$\,m)},
+  title style={font=\scriptsize, yshift=-1.5ex},
+  grid=major,
+  grid style={gray!25, dashed},
+  table/col sep=comma,
+]
+\addplot[green!50!black, thick] table[x=x, y=y]{data/trajectory_circle_xy.csv};
+\addplot[only marks, mark=x, mark size=2pt, black, thick] coordinates {(0.15, 0.00)};
+\addplot[only marks, mark=*, mark size=1.4pt, red!80!black, mark indices={1}] table[x=x, y=y]{data/trajectory_circle_xy.csv};
+\node[font=\tiny, anchor=south] at (axis cs:0.15, 0.0305) {$t=2.5$\,s};
+\node[font=\tiny, anchor=north] at (axis cs:0.15, -0.0305) {$t=7.5$\,s};
+\node[font=\tiny, anchor=west] at (axis cs:0.121, 0.00) {$5.0$\,s};
+\node[font=\tiny, anchor=east] at (axis cs:0.178, 0.00) {$0/10$\,s};
+\end{axis}
+\end{tikzpicture}
