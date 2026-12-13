@@ -7,7 +7,7 @@ exclude-newer = "2026-10-31T00:00:00Z"
 
 [[package]]
 name = "4-dof-service-manipulator"
-version = "1.0.0"
+version = "1.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "numpy" },
