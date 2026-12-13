@@ -74,9 +74,15 @@ We separate what was physically demonstrated in the university lab from what is 
 | Velocity roundtrip (DLS, $\lambda=0.01$) | $1.00 \times 10^{-5}$, $5.00 \times 10^{-3}$, $8.42 \times 10^{-3}\text{ rad/s}$ | Uses `pinv` |
 
 <p align="center">
-  <img src="docs/figures/trajectory_validation.jpg" alt="Circular and square trajectory plots from simulation" width="420"/>
-  &nbsp;&nbsp;
-  <img src="docs/figures/tea_preparation_trajectory.jpg" alt="3D combined five-phase tea-preparation trajectory" width="420"/>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/figures/trajectory_validation-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/figures/trajectory_validation-light.svg">
+    <img src="docs/figures/trajectory_validation-light.svg" alt="Circular and square trajectory plots from simulation" width="830"/>
+  </picture>
+</p>
+
+<p align="center">
+  <img src="docs/figures/tea_preparation_trajectory.jpg" alt="3D combined five-phase tea-preparation trajectory" width="520"/>
 </p>
 
 ## Quick Start (Offline Checks Without Hardware)
