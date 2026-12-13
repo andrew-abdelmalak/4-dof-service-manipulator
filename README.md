@@ -6,6 +6,8 @@
 [![ROS Noetic](https://img.shields.io/badge/ROS-Noetic-22314e.svg)](simulation/ros/src/my_robot_gazebo/README.md)
 [![Arduino Uno](https://img.shields.io/badge/Arduino-Uno-00878f.svg)](hardware/arduino/README.md)
 
+Project site: https://andrew-abdelmalak.github.io/4-dof-service-manipulator/
+
 We designed, modeled, simulated, and built a desktop-scale **4-DOF service robotic manipulator** that automates a five-phase tea-preparation sequence (picking up and placing a sugar cube, carrying a spoon, centering inside a cup, and stirring). The repository brings together SolidWorks CAD files, Proteus schematics, Denavit-Hartenberg (DH) kinematics and trajectory planners in Python/ROS Noetic and MATLAB/Octave, a Simscape Multibody model, and Arduino Uno servo firmware.
 
 <p align="center">
