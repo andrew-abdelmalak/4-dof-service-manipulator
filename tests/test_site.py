@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
@@ -86,3 +87,36 @@ def test_no_em_dash_or_course_labels_in_site_html() -> None:
     for pattern in COURSE_LABEL_PATTERNS:
         matches = pattern.findall(html)
         assert not matches, f"Forbidden course label {pattern.pattern!r} found: {matches}"
+
+
+def test_ask_the_paper_files_and_vendor_manifest() -> None:
+    html = INDEX_HTML.read_text(encoding="utf-8")
+    for required in (
+        'href="#ask"',
+        'id="ask"',
+        'id="ask-form"',
+        'id="ask-input"',
+        'id="ask-status"',
+        'id="ask-results"',
+        'src="ask.js"',
+    ):
+        assert required in html, f"Missing {required} in site/index.html"
+
+    ask_js = (SITE_DIR / "ask.js").read_text(encoding="utf-8")
+    assert "\u2014" not in ask_js, "Em dash found in site/ask.js"
+    assert not re.search(r"https?://", ask_js), "CDN or external URL found in site/ask.js"
+    assert "pdfjs/web/viewer.html?file=../../docs/" in ask_js
+
+    index_path = SITE_DIR / "search-index.json"
+    assert index_path.is_file(), "site/search-index.json is missing"
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    assert len(index["passages"]) > 0
+
+    manifest_path = REPO_ROOT / "scripts" / "vendor.json"
+    assert manifest_path.is_file(), "scripts/vendor.json is missing"
+    assert (REPO_ROOT / "scripts" / "fetch_vendor.py").is_file()
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    packages = {entry["package"] for entry in manifest["files"]}
+    assert packages == {"@huggingface/transformers", "onnxruntime-web"}
+    for entry in manifest["files"]:
+        assert re.fullmatch(r"[0-9a-f]{64}", entry["sha256"]), f"Bad SHA-256 in {entry['path']}"
