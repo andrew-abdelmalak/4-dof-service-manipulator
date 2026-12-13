@@ -72,3 +72,8 @@ logs/
 *.zip
 *.tar.gz
 *.rar
+
+# ========================
+# Vendored browser files (fetched by scripts/fetch_vendor.py)
+# ========================
+site/vendor/
