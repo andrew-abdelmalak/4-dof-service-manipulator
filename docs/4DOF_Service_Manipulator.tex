@@ -8,7 +8,17 @@
 \usepackage{textcomp}
 \usepackage{booktabs}
 \usepackage{siunitx}
-\usepackage{subcaption}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\IfFileExists{subcaption.sty}{\usepackage{subcaption}}{%
+  \newcounter{subfigure}[figure]%
+  \renewcommand{\thesubfigure}{\alph{subfigure}}%
+  \newcommand{\subcapcaption}[1]{\par\vspace{4pt}{\footnotesize(\thesubfigure)~##1}}%
+  \newenvironment{subfigure}[2][b]{%
+    \begin{minipage}[##1]{##2}\centering\refstepcounter{subfigure}\let\caption\subcapcaption
+  }{\end{minipage}}%
+}
+\IfFileExists{pcrr7t.tfm}{}{\renewcommand{\ttdefault}{cmtt}}
 \usepackage{multirow}
 \graphicspath{{source/extracted_images/}}
 
@@ -328,13 +338,13 @@ Both square and circular trajectories were executed in Gazebo and Simscape, with
 \begin{figure}[H]
 \centering
 \begin{subfigure}[b]{0.48\columnwidth}
-\includegraphics[width=\textwidth]{page18_img1.jpeg}
+\input{figures/fig_traj_circle.tex}
 \caption{Circular trajectory}
 \label{fig:circle}
 \end{subfigure}
 \hfill
 \begin{subfigure}[b]{0.48\columnwidth}
-\includegraphics[width=\textwidth]{page18_img2.jpeg}
+\input{figures/fig_traj_square.tex}
 \caption{Square trajectory}
 \label{fig:square}
 \end{subfigure}
