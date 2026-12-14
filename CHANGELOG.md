@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-14
+
+### Added
+- A project site on GitHub Pages with an "Ask the paper" browser search over the paper.
+
+### Changed
+- The README trajectory validation chart is a light and dark SVG, and the paper's Fig. 4 is a pgfplots figure.
+- Dependencies: numpy 2.4.6 (was 2.3.5), pytest 9.2.0, ruff 0.17.3 and the setup-arduino-cli action 2.1.0. Matplotlib is declared in a `charts` dependency group.
+
 ## [1.1.0] - 2026-11-14
 
 ### Fixed
@@ -25,6 +34,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 - Initial public release covering SolidWorks CAD assembly, Proteus schematic, URDF/Gazebo ROS Noetic package, MATLAB/Simulink Simscape model, 451 trajectory CSV waypoints, Arduino Uno firmware, and technical report.
 
-[Unreleased]: https://github.com/andrew-abdelmalak/4-dof-service-manipulator/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/andrew-abdelmalak/4-dof-service-manipulator/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/andrew-abdelmalak/4-dof-service-manipulator/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/andrew-abdelmalak/4-dof-service-manipulator/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/andrew-abdelmalak/4-dof-service-manipulator/releases/tag/v1.0.0

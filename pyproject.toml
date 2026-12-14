@@ -1,6 +1,6 @@
 [project]
 name = "4-dof-service-manipulator"
-version = "1.1.0"
+version = "1.1.1"
 description = "Kinematics, simulation, and Arduino trajectory control for a 4-DOF service manipulator"
 readme = "README.md"
 license = "MIT"
