@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package format="2">
   <name>my_robot_gazebo</name>
-  <version>1.1.0</version>
+  <version>1.1.1</version>
   <description>The my_robot_gazebo package</description>
   <maintainer email="andrew.abdelmalak3@gmail.com">Andrew Abdelmalak</maintainer>
   <license>MIT</license>
