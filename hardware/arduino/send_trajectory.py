@@ -105,10 +105,27 @@ def run_dry_run(phases: dict[str, list[list[float]]]) -> None:
     print("=" * 50)
     print("DRY RUN: TRAJECTORY VALIDATION SUMMARY")
     print("=" * 50)
+    clipped_rows = clipped_points = 0
     for name, rows in phases.items():
         first = ", ".join(f"{v:.2f}" for v in rows[0])
         last = ", ".join(f"{v:.2f}" for v in rows[-1])
         print(f"  {name:12s}: {len(rows):3d} waypoints | first=[{first}] | last=[{last}]")
+        for index, (j1, j2, j3, j4) in enumerate(rows, start=1):
+            # Match receiver.ino jointToServo before its 0–180 degree clamp.
+            angles = (90 + j1, 110 - j2, 90 - j3, 110 - j4)
+            outside = [
+                f"J{joint}={angle:.3f}"
+                for joint, angle in enumerate(angles, start=1)
+                if not 0 <= angle <= 180
+            ]
+            if outside:
+                print(f"WARNING: {name} row {index}: {', '.join(outside)}")
+                clipped_rows += 1
+                clipped_points += 3 if name == "circle" else 1
+    print(
+        f"Servo angles outside 0-180 degrees: {clipped_rows}/{unique_waypoints} waypoint rows, "
+        f"{clipped_points}/{streamed_points} streamed points"
+    )
     print(f"Total unique CSV waypoints: {unique_waypoints}")
     print(f"Total streamed points (with 3x circle): {streamed_points}")
     print("Sequence preview:")

@@ -119,7 +119,7 @@ arduino-cli compile --warnings all --fqbn arduino:avr:uno hardware/arduino/recei
 ### ROS Noetic Gazebo & Hardware Execution
 
 - **ROS Noetic:** Link `simulation/ros/src/my_robot_gazebo` into your `catkin_ws/src/`, build with `catkin_make`, launch `roslaunch my_robot_gazebo spawn_gazebo.launch`, and run `rosrun my_robot_gazebo trajectory_node.py`. See [`simulation/ros/src/my_robot_gazebo/README.md`](simulation/ros/src/my_robot_gazebo/README.md).
-- **Arduino hardware:** Upload `hardware/arduino/receiver/receiver.ino` and run `uv run python hardware/arduino/send_trajectory.py --port /dev/ttyACM0`. See [`hardware/arduino/README.md`](hardware/arduino/README.md).
+- **Before hardware replay:** Check the wrist calibration and reachable path. The dry run flags 389 of 451 waypoint rows (591 of 653 streamed points, including every stirring point) where the current wrist mapping exceeds 180°. The receiver clamps these commands. See [`hardware/arduino/README.md`](hardware/arduino/README.md).
 
 ## Repository Layout
 
@@ -134,7 +134,7 @@ arduino-cli compile --warnings all --fqbn arduino:avr:uno hardware/arduino/recei
 ├── simulation/
 │   ├── matlab/               # Kinematics, trajectory planners, Octave/MATLAB tests, Simscape .slx
 │   └── ros/src/my_robot_gazebo/  # URDF, controllers, launch file, ROS nodes and offline kinematics
-├── tests/                    # 25 pytest checks covering kinematics, trajectories, and CSV integrity
+├── tests/                    # 26 kinematics and trajectory checks plus 10 site and search checks
 ├── pyproject.toml            # Pinned Python configuration, Ruff rules, pytest settings
 └── uv.lock                   # Locked dependency graph (with 14-day release cooldown)
 ```
