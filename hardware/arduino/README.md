@@ -36,11 +36,13 @@ arduino-cli compile --warnings all --fqbn arduino:avr:uno hardware/arduino/recei
 
 ## Validate Trajectory Files Offline
 
-Run `send_trajectory.py` in `--dry-run` mode from any working directory to load, parse, and summarize all 451 waypoints without opening a serial port:
+From the repository root, run `send_trajectory.py` in `--dry-run` mode to check all 451 waypoints without opening a serial port:
 
 ```bash
 uv run python hardware/arduino/send_trajectory.py --dry-run
 ```
+
+Warnings identify the phase, one-based waypoint row and servo angles outside 0–180° before clamping. For example, the first wrist command maps to 199.945°. Verify the wrist calibration and reachable path before replay: all stirring points exceed the current wrist limit. Warnings do not change commands or block playback.
 
 ## Execute on Physical Hardware
 

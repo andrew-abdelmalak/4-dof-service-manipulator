@@ -539,8 +539,8 @@ input[type="search"]::-webkit-search-cancel-button,input[type="search"]::-webkit
           <tr><td>Joint recovery from a warm start</td><td>≤ 1.39 × 10<sup>−17</sup> rad</td><td><span class="where">Python CI</span></td><td><code>validate_roundtrip.py</code></td></tr>
           <tr><td>Velocity round trip, pseudoinverse</td><td>≤ 1.18 × 10<sup>−15</sup> rad/s</td><td><span class="where">Python CI</span></td><td><code>validate_roundtrip.py</code></td></tr>
           <tr><td>Velocity round trip, damped (λ = 0.01), the bias damping costs</td><td>≤ 8.42 × 10<sup>−3</sup> rad/s</td><td><span class="where">Python CI</span></td><td><code>validate_roundtrip.py</code></td></tr>
-          <tr><td>Trajectory files load and count</td><td>451 rows, 653 sent</td><td><span class="where">Python CI</span></td><td><code>send_trajectory.py --dry-run</code></td></tr>
-          <tr><td>Unit tests for kinematics, trajectories, CSVs</td><td>25 passed</td><td><span class="where">Python CI</span></td><td><code>test_kinematics_and_trajectories.py</code></td></tr>
+          <tr><td>Wrist commands above 180° before clamping</td><td>389 of 451 rows, 591 of 653 streamed points</td><td><span class="where">Python CI</span></td><td><code>send_trajectory.py --dry-run</code></td></tr>
+          <tr><td>Unit tests for kinematics, trajectories, CSVs</td><td>26 passed</td><td><span class="where">Python CI</span></td><td><code>test_kinematics_and_trajectories.py</code></td></tr>
           <tr><td>Arduino firmware builds for the Uno</td><td>compiles</td><td><span class="where">arduino-cli CI</span></td><td><code>receiver.ino</code></td></tr>
         </tbody>
       </table>

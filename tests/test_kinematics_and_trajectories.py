@@ -230,3 +230,15 @@ def test_send_trajectory_header_and_dry_run(
     out = capsys.readouterr().out
     assert "J:" not in out
     assert "  2. 33.66,-4.69,57.08,-89.94" in out
+    assert "WARNING: square1 row 1: J4=199.94" in out
+    assert "389/451" in out
+    assert "591/653" in out
+
+
+def test_dry_run_checks_all_servo_limits(capsys: pytest.CaptureFixture[str]) -> None:
+    sender = _load_send_trajectory()
+    phases = dict.fromkeys(sender.load_all_trajectories(), [[-90, -70, 90, 110]])
+    phases["circle"] = [[90, 110, -90, -70], [-91, -71, 91, -71]]
+    sender.run_dry_run(phases)
+    warnings = [line for line in capsys.readouterr().out.splitlines() if line.startswith("WARNING")]
+    assert warnings == ["WARNING: circle row 2: J1=-1.000, J2=181.000, J3=-1.000, J4=181.000"]
