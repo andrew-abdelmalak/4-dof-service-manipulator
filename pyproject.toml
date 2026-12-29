@@ -26,7 +26,7 @@ search = [
 
 [tool.uv]
 package = false
-exclude-newer = "2026-10-31T00:00:00Z"
+exclude-newer = "14 days"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
