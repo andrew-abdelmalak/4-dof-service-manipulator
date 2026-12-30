@@ -20,6 +20,9 @@ CSV_FILE_5 = TRAJECTORIES_DIR / "trajectory_data_combined_5_circle.csv"
 
 DELAY_BETWEEN_POINTS = 0.1  # Seconds (matches 100 ms trajectory step)
 CIRCLE_DELAY = 0.05  # Faster delay for stirring circle trajectory (50 ms)
+BOOT_TIMEOUT = 5.0  # Includes the two-second reset
+GRIPPER_TIMEOUT = 3.0  # Includes the receiver's one-second dwell
+POINT_TIMEOUT = 2.0
 
 # Gripper Control
 GRIPPER_OPEN_CMD = "GRIPPER_OPEN\n"
@@ -58,36 +61,47 @@ def load_all_trajectories() -> dict[str, list[list[float]]]:
     return phases
 
 
+def wait_for_reply(ser, expected: bytes, phase: str, deadline: float) -> None:
+    """Require a complete matching line before the absolute deadline."""
+    line = bytearray()
+    while (remaining := deadline - time.monotonic()) > 0:
+        # readline() can restart its timeout for every byte of a noisy stream.
+        ser.timeout = min(1.0, remaining)
+        byte = ser.read(1)
+        if not byte:
+            continue
+        if byte == b"\n":
+            if line.removesuffix(b"\r") == expected and time.monotonic() < deadline:
+                return
+            line.clear()
+        elif len(line) <= len(expected) + 1:
+            line.extend(byte)
+    raise TimeoutError(f"{phase}: timed out waiting for {expected.decode()}")
+
+
 def send_gripper_command(ser, command_name: str, command: str) -> None:
     """Send a gripper command and wait for READY acknowledgment."""
     print(f"\n>>> {command_name}...")
+    deadline = time.monotonic() + GRIPPER_TIMEOUT
     ser.write(command.encode("utf-8"))
-
-    while True:
-        response = ser.readline().decode("utf-8", errors="replace").strip()
-        if response:
-            print(f"    Arduino: {response}")
-        if "READY" in response:
-            break
+    wait_for_reply(ser, b"READY", command_name, deadline)
 
 
 def send_trajectory_point(
-    ser, vals: list[float], point_num: int, total: int, delay: float | None = None
+    ser, vals: list[float], point_num: int, total: int, phase: str, delay: float | None = None
 ) -> None:
     """Send a single joint-angle waypoint and wait for READY acknowledgment."""
     if delay is None:
         delay = DELAY_BETWEEN_POINTS
 
     msg = f"{vals[0]},{vals[1]},{vals[2]},{vals[3]}\n"
+    deadline = time.monotonic() + POINT_TIMEOUT
     ser.write(msg.encode("utf-8"))
 
     sys.stdout.write(f"\rSending Point {point_num}/{total}: {msg.strip()}   ")
     sys.stdout.flush()
 
-    while True:
-        response = ser.readline().decode("utf-8", errors="replace").strip()
-        if "READY" in response:
-            break
+    wait_for_reply(ser, b"READY", f"{phase} point {point_num}/{total}", deadline)
 
     time.sleep(delay)
 
@@ -147,17 +161,15 @@ def execute_serial_sequence(port: str, baud: int, phases: dict[str, list[list[fl
     """Stream all five trajectory phases to the Arduino controller over serial."""
     import serial
 
-    ser = serial.Serial(port, baud, timeout=1)
+    ser = serial.Serial(port, baud, timeout=1, write_timeout=1)
     try:
+        deadline = time.monotonic() + BOOT_TIMEOUT
         time.sleep(2)  # Wait for Arduino reset on serial open
         print(f"Connected to {port} at {baud} baud")
 
         print("Waiting for Arduino boot...")
-        while True:
-            line = ser.readline().decode("utf-8", errors="replace").strip()
-            if "ARDUINO_CONNECTED" in line:
-                print("Arduino is online!")
-                break
+        wait_for_reply(ser, b"ARDUINO_CONNECTED", "boot", deadline)
+        print("Arduino is online!")
 
         square1_data = phases["square1"]
         square2_data = phases["square2"]
@@ -172,7 +184,7 @@ def execute_serial_sequence(port: str, baud: int, phases: dict[str, list[list[fl
         send_gripper_command(ser, "Opening Gripper", GRIPPER_OPEN_CMD)
 
         print("\n>>> Moving to pickup position (first point)...")
-        send_trajectory_point(ser, square1_data[0], 1, len(square1_data))
+        send_trajectory_point(ser, square1_data[0], 1, len(square1_data), "square1")
 
         print("\nWaiting for robot to stabilize...")
         time.sleep(1.0)
@@ -181,7 +193,7 @@ def execute_serial_sequence(port: str, baud: int, phases: dict[str, list[list[fl
 
         print("\n>>> Executing Square 1 trajectory with item...")
         for i, vals in enumerate(square1_data[1:], start=2):
-            send_trajectory_point(ser, vals, i, len(square1_data))
+            send_trajectory_point(ser, vals, i, len(square1_data), "square1")
 
         print("\n")
         send_gripper_command(ser, "Opening Gripper to Release Item", GRIPPER_OPEN_CMD)
@@ -192,7 +204,7 @@ def execute_serial_sequence(port: str, baud: int, phases: dict[str, list[list[fl
         print("=" * 50)
         print("\n>>> Executing Square 2 trajectory with gripper open...")
         for i, vals in enumerate(square2_data, start=1):
-            send_trajectory_point(ser, vals, i, len(square2_data))
+            send_trajectory_point(ser, vals, i, len(square2_data), "square2")
 
         print("\nWaiting for robot to stabilize at placement position...")
         time.sleep(1.0)
@@ -206,7 +218,7 @@ def execute_serial_sequence(port: str, baud: int, phases: dict[str, list[list[fl
         print("=" * 50)
         print("\n>>> Executing Square 2 Reverse trajectory (gripper stays closed)...")
         for i, vals in enumerate(square2_reverse_data, start=1):
-            send_trajectory_point(ser, vals, i, len(square2_reverse_data))
+            send_trajectory_point(ser, vals, i, len(square2_reverse_data), "square2_rev")
 
         # TRANSITION: PREPARE FOR CIRCLE
         print("\n" + "=" * 50)
@@ -214,7 +226,7 @@ def execute_serial_sequence(port: str, baud: int, phases: dict[str, list[list[fl
         print("=" * 50)
         print("\n>>> Executing Transition trajectory (gripper stays closed)...")
         for i, vals in enumerate(transition_data, start=1):
-            send_trajectory_point(ser, vals, i, len(transition_data))
+            send_trajectory_point(ser, vals, i, len(transition_data), "transition")
 
         # CIRCLE: STIRRING (3 CYCLES)
         print("\n" + "=" * 50)
@@ -226,7 +238,9 @@ def execute_serial_sequence(port: str, baud: int, phases: dict[str, list[list[fl
                 "(gripper stays closed, faster speed)..."
             )
             for i, vals in enumerate(circle_data, start=1):
-                send_trajectory_point(ser, vals, i, len(circle_data), delay=CIRCLE_DELAY)
+                send_trajectory_point(
+                    ser, vals, i, len(circle_data), f"circle {circle_num}", delay=CIRCLE_DELAY
+                )
             print(f"\nCircle {circle_num}/3 complete!")
 
         print("\n" + "=" * 50)
