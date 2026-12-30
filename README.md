@@ -134,7 +134,7 @@ arduino-cli compile --warnings all --fqbn arduino:avr:uno hardware/arduino/recei
 ├── simulation/
 │   ├── matlab/               # Kinematics, trajectory planners, Octave/MATLAB tests, Simscape .slx
 │   └── ros/src/my_robot_gazebo/  # URDF, controllers, launch file, ROS nodes and offline kinematics
-├── tests/                    # 26 kinematics and trajectory checks plus 10 site and search checks
+├── tests/                    # 32 kinematics and trajectory checks plus 10 site and search checks
 ├── pyproject.toml            # Pinned Python configuration, Ruff rules, pytest settings
 └── uv.lock                   # Locked dependency graph (with 14-day release cooldown)
 ```

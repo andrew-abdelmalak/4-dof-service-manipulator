@@ -23,6 +23,73 @@ import kinematics as kin  # noqa: E402
 import trajectory_planner as tp  # noqa: E402
 
 
+@pytest.mark.parametrize(
+    ("failure", "writes", "message"),
+    [
+        ("silent", 0, "boot.*ARDUINO_CONNECTED"),
+        ("noise", 0, "boot.*ARDUINO_CONNECTED"),
+        ("late", 1, "Opening Gripper.*READY"),
+        ("wrong", 2, "square1.*1/1.*READY"),
+        ("disconnect", 2, "disconnected"),
+        ("success", 11, ""),
+    ],
+)
+def test_serial_sequence(monkeypatch, failure, writes, message):
+    """Exercise the entire sender without a serial port or wall-clock delays."""
+    from types import SimpleNamespace
+
+    sender = _load_send_trajectory()
+    now = 0.0
+
+    def advance(seconds):
+        nonlocal now
+        now += seconds
+
+    class Port:
+        closed = False
+
+        def __init__(self):
+            self.sent = []
+            self.pending = bytearray(b"ARDUINO_CONNECTED\r\n")
+
+        def write(self, data):
+            self.sent.append(data)
+            if data.startswith(b"GRIPPER"):
+                advance(1.0)
+            wrong = failure == "wrong" and len(self.sent) == 2
+            self.pending.extend(b"NOT_READY\n" if wrong else b"READY\r\n")
+
+        def read(self, size):
+            assert size == 1 and 0 < self.timeout <= 1
+            assert now < 20, "wait loop did not terminate"
+            if failure == "noise":
+                advance(0.1)
+                return b"x"
+            if failure == "late" and self.sent and self.pending == b"\n":
+                advance(5)
+            if len(self.sent) == 2 and failure == "disconnect":
+                raise OSError("disconnected")
+            if failure == "silent" or not self.pending:
+                advance(self.timeout)
+                return b""
+            return bytes([self.pending.pop(0)])
+
+        def close(self):
+            self.closed = True
+
+    port = Port()
+    monkeypatch.setitem(sys.modules, "serial", SimpleNamespace(Serial=lambda *a, **kw: port))
+    monkeypatch.setattr(sender, "time", SimpleNamespace(monotonic=lambda: now, sleep=advance))
+    phases = {k: rows[:1] for k, rows in sender.load_all_trajectories().items()}
+    if message:
+        with pytest.raises(OSError, match=message):
+            sender.execute_serial_sequence("fake", 115200, phases)
+    else:
+        sender.execute_serial_sequence("fake", 115200, phases)
+    assert port.closed
+    assert len(port.sent) == writes
+
+
 def _load_send_trajectory():
     spec = importlib.util.spec_from_file_location(
         "send_trajectory", ARDUINO_DIR / "send_trajectory.py"
