@@ -493,7 +493,7 @@ input[type="search"]::-webkit-search-cancel-button,input[type="search"]::-webkit
       </div>
     </div>
     <div class="phase-btns" id="phase-btns" role="group" aria-label="Jump to a phase"></div>
-    <p class="status" id="status" aria-live="polite"></p>
+    <p class="status" id="status">Command <strong id="command-number">1</strong> of 653: <span id="phase-name" aria-live="polite">Sugar transport</span>.</p>
     <div class="honest">
       <p><strong>What is real here.</strong> Every angle comes from the CSV files in <a href="https://github.com/andrew-abdelmalak/4-dof-service-manipulator/tree/main/hardware/arduino/trajectories">hardware/arduino/trajectories</a>, and the gripper opens and closes where the sender script does. The pace follows the script's delays: 100 ms per point, 50 ms on the circle, without the wait for each <span class="num">READY</span>.</p>
       <p><strong>What is drawn.</strong> The links are straight lines, simpler than the printed parts. Sugar, cup, and spoon sit at the end points of the paths, not at measured positions. On the real arm we judged the run by eye: open-loop servos give no position feedback to plot.</p>
@@ -744,7 +744,7 @@ input[type="search"]::-webkit-search-cancel-button,input[type="search"]::-webkit
   var idx = 0, playing = false, last = 0, acc = 0, raf = 0;
   var R = {}; ["q1", "q2", "q3", "q4", "x", "y", "z", "g"].forEach(function (k) { R[k] = document.getElementById("r-" + k); });
   var scrub = document.getElementById("scrub"), fill = document.getElementById("fill"), thumb = document.getElementById("thumb");
-  var statusEl = document.getElementById("status"), lastPhase = -1;
+  var commandNumber = document.getElementById("command-number"), phaseName = document.getElementById("phase-name");
 
   function render() {
     var s = stream[idx], c = s.ch;
@@ -779,11 +779,9 @@ input[type="search"]::-webkit-search-cancel-button,input[type="search"]::-webkit
     scrub.setAttribute("aria-valuenow", idx + 1);
     scrub.setAttribute("aria-valuetext", "Command " + (idx + 1) + " of 653, " + label);
     phaseBtns.forEach(function (b, p) { b.setAttribute("aria-current", p === s.phase ? "true" : "false"); });
-    var key = s.phase * 10 + s.cycle;
-    if (key !== lastPhase || !playing) {
-      statusEl.innerHTML = "Command <strong>" + (idx + 1) + "</strong> of 653: " + label + ".";
-      lastPhase = key;
-    }
+    // Follow playback visually, but announce only phase and cycle changes.
+    if (commandNumber.textContent !== String(idx + 1)) commandNumber.textContent = idx + 1;
+    if (phaseName.textContent !== label) phaseName.textContent = label;
   }
   function go(i) { idx = Math.max(0, Math.min(652, i)); render(); }
 
